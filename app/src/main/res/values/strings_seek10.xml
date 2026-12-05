@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_back_10" translatable="false">Back 10 seconds</string>
+    <string name="seek_forward_10" translatable="false">Forward 10 seconds</string>
+</resources>

@@ -177,6 +177,7 @@ class FullBottomSheet
         const val FOREGROUND_COLOR_TRANSITION_SEC: Long = 150
         const val LYRIC_FADE_TRANSITION_SEC: Long = 125
         private const val TAG = "FullBottomSheet"
+        private const val SEEK_STEP_MS: Long = 10_000
     }
 
     private val touchListener =
@@ -254,6 +255,8 @@ class FullBottomSheet
     private val bottomSheetFullControllerButton: MaterialButton
     private val bottomSheetFullNextButton: MaterialButton
     private val bottomSheetFullPreviousButton: MaterialButton
+    private val bottomSheetSeekBackButton: MaterialButton
+    private val bottomSheetSeekForwardButton: MaterialButton
     private val bottomSheetFullDuration: TextView
     private val bottomSheetFullPosition: TextView
     private var bottomSheetFullQualityDetails: TextView
@@ -281,6 +284,8 @@ class FullBottomSheet
         bottomSheetFullPreviousButton = findViewById(R.id.sheet_previous_song)
         bottomSheetFullControllerButton = findViewById(R.id.sheet_mid_button)
         bottomSheetFullNextButton = findViewById(R.id.sheet_next_song)
+        bottomSheetSeekBackButton = findViewById(R.id.sheet_seek_back)
+        bottomSheetSeekForwardButton = findViewById(R.id.sheet_seek_forward)
         bottomSheetFullPosition = findViewById(R.id.position)
         bottomSheetFullDuration = findViewById(R.id.duration)
         bottomSheetFullSeekBar = findViewById(R.id.slider_squiggly)
@@ -522,6 +527,14 @@ class FullBottomSheet
             ViewCompat.performHapticFeedback(it, HapticFeedbackConstantsCompat.LONG_PRESS)
             instance?.seekForward()
             true
+        }
+        bottomSheetSeekBackButton.setOnClickListener {
+            ViewCompat.performHapticFeedback(it, HapticFeedbackConstantsCompat.CONTEXT_CLICK)
+            seekByMs(-SEEK_STEP_MS)
+        }
+        bottomSheetSeekForwardButton.setOnClickListener {
+            ViewCompat.performHapticFeedback(it, HapticFeedbackConstantsCompat.CONTEXT_CLICK)
+            seekByMs(SEEK_STEP_MS)
         }
         bottomSheetShuffleButton.addOnCheckedChangeListener { _, isChecked ->
             instance?.shuffleModeEnabled = isChecked
@@ -1265,6 +1278,10 @@ class FullBottomSheet
                         ColorStateList.valueOf(progressColor)
                     bottomSheetFullPreviousButton.iconTint =
                         ColorStateList.valueOf(progressColor)
+                    bottomSheetSeekBackButton.iconTint =
+                        ColorStateList.valueOf(progressColor)
+                    bottomSheetSeekForwardButton.iconTint =
+                        ColorStateList.valueOf(progressColor)
                     bottomSheetFullSlideUpButton.iconTint =
                         ColorStateList.valueOf(progressColor)
                 }
@@ -1396,6 +1413,10 @@ class FullBottomSheet
             bottomSheetFullNextButton.iconTint =
                 ColorStateList.valueOf(colorOnSurface)
             bottomSheetFullPreviousButton.iconTint =
+                ColorStateList.valueOf(colorOnSurface)
+            bottomSheetSeekBackButton.iconTint =
+                ColorStateList.valueOf(colorOnSurface)
+            bottomSheetSeekForwardButton.iconTint =
                 ColorStateList.valueOf(colorOnSurface)
             bottomSheetFullSlideUpButton.iconTint =
                 ColorStateList.valueOf(colorOnSurface)
@@ -1569,6 +1590,15 @@ class FullBottomSheet
                 progressDrawable.animate = false
             }
         }
+    }
+
+    /** Jump within the current track by [deltaMs], clamped to its start and end. */
+    private fun seekByMs(deltaMs: Long) {
+        val player = instance ?: return
+        val duration = player.duration
+        var target = (player.currentPosition + deltaMs).coerceAtLeast(0L)
+        if (duration != C.TIME_UNSET && duration > 0) target = target.coerceAtMost(duration)
+        player.seekTo(target)
     }
 
     // https://developer.android.com/media/implement/surfaces/pause-and-resume-media-playback-with-spacebar
